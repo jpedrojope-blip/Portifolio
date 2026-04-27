@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>João Pedro - Desenvolvedor Full Stack | Automação & IA</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Mono:wght@400;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <style>
+        /* ==================== RESET & ROOT ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --color-primary: #07091e;
+            --color-secondary: #0f1228;
+            --color-accent: #d4af37;
+            --color-accent-light: #f0d878;
+            --color-accent-dim: #a08820;
+            --color-text: #e8e8f0;
+            --color-text-muted: #9090b0;
+            --color-border: #1e2240;
+            --glow-primary: rgba(212, 175, 55, 0.25);
+            --glow-primary-bright: rgba(212, 175, 55, 0.55);
+            --glow-primary-intense: rgba(212, 175, 55, 0.85);
+            --perspective-distance: 1000px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--color-primary);
+            color: var(--color-text);
+            overflow-x: hidden;
+        }
+
+        /* Scroll Bar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--color-primary); }
+        ::-webkit-scrollbar-thumb { background: var(--color-accent); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--color-accent-light); }
+
+        /* ==================== NOISE TEXTURE OVERLAY ==================== */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.4;
+        }
+
+        /* ==================== PARTICLES CANVAS (Full Page) ==================== */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ==================== NAVIGATION ==================== */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(7, 9, 30, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.15);
+            z-index: 1000;
+            padding: 18px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        nav.scrolled {
+            padding: 12px 60px;
+            background: rgba(7, 9, 30, 0.97);
+            box-shadow: 0 4px 40px rgba(0,0,0,0.5);
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+            position: relative;
+            transition: opacity 0.3s ease;
+        }
+
+        .logo::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, var(--color-accent), transparent);
+        }
+
+        /* Hide logo when mobile menu is open */
+        nav.menu-open .logo {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 40px;
+        }
+
+        .nav-links a {
+            color: var(--color-text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            position: relative;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 500;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: linear-gradient(90deg, var(--color-accent), var(--color-accent-light));
+            transition: width 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            box-shadow: 0 0 8px var(--glow-primary-bright);
+        }
+
+        .nav-links a:hover {
+            color: var(--color-accent);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* mobile overlay removed */
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+        
+        
+        
+        
+
+        
+
+        
+
+        
+
+        
+
+        
+
+        /* ==================== HERO SECTION ==================== */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            perspective: var(--perspective-distance);
+        }
+
+        .hero-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Deep layered glow background */
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 900px;
+            height: 600px;
+            background: radial-gradient(ellipse, rgba(212, 175, 55, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            max-width: 900px;
+            padding: 20px;
+            transform-style: preserve-3d;
+        }
+
+        /* Parallax layers */
+        .parallax-layer {
+            will-change: transform;
+            transition: transform 0.1s linear;
+        }
+
+        .hero-icon {
+            width: 110px;
+            height: 110px;
+            margin: 0 auto 40px;
+            background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-light) 100%);
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 52px;
+            font-weight: 900;
+            font-family: 'Orbitron', sans-serif;
+            color: var(--color-primary);
+            box-shadow:
+                0 20px 60px var(--glow-primary-bright),
+                0 0 0 1px rgba(212, 175, 55, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3),
+                inset 0 -2px 10px rgba(0, 0, 0, 0.2);
+            animation: floatIcon 4s ease-in-out infinite;
+            position: relative;
+        }
+
+        .hero-icon::after {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 25px;
+            background: linear-gradient(135deg, var(--color-accent), transparent, var(--color-accent-light));
+            z-index: -1;
+            opacity: 0.6;
+            animation: rotateBorder 6s linear infinite;
+        }
+
+        @keyframes rotateBorder {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes floatIcon {
+            0%, 100% { transform: translateY(0px) rotateZ(0deg) rotateY(0deg); }
+            33% { transform: translateY(-12px) rotateZ(1.5deg) rotateY(5deg); }
+            66% { transform: translateY(-6px) rotateZ(-1deg) rotateY(-3deg); }
+        }
+
+        .hero-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2.8rem, 7vw, 5.5rem);
+            font-weight: 900;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-light) 50%, var(--color-accent) 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+            animation: slideInDown 0.9s cubic-bezier(0.23, 1, 0.32, 1), shimmer 4s ease-in-out 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { background-position: 0% center; }
+            50% { background-position: 100% center; }
+        }
+
+        .hero-title {
+            font-size: clamp(1rem, 2.5vw, 1.6rem);
+            color: var(--color-accent-light);
+            margin-bottom: 30px;
+            font-weight: 300;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            animation: slideInUp 0.9s cubic-bezier(0.23, 1, 0.32, 1) 0.2s both;
+            opacity: 0.85;
+        }
+
+        .hero-subtitle {
+            font-size: 1.05rem;
+            color: var(--color-text-muted);
+            margin-bottom: 55px;
+            line-height: 1.9;
+            max-width: 680px;
+            margin-left: auto;
+            margin-right: auto;
+            animation: fadeIn 0.9s ease-out 0.4s both;
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeIn 0.9s ease-out 0.6s both;
+        }
+
+        .btn {
+            padding: 15px 48px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-family: 'Poppins', sans-serif;
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.15);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-light) 100%);
+            color: var(--color-primary);
+            box-shadow: 0 10px 40px var(--glow-primary-bright), 0 0 0 1px rgba(212,175,55,0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 25px 60px var(--glow-primary-bright), 0 0 40px var(--glow-primary);
+        }
+
+        .btn-secondary {
+            background: rgba(212, 175, 55, 0.05);
+            color: var(--color-accent);
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            box-shadow: inset 0 0 20px rgba(212, 175, 55, 0.05);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(212, 175, 55, 0.12);
+            border-color: var(--color-accent);
+            transform: translateY(-5px);
+            box-shadow: 0 20px 50px var(--glow-primary), 0 0 30px var(--glow-primary);
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2.5s ease-in-out infinite;
+            z-index: 10;
+            opacity: 0.7;
+        }
+
+        .scroll-indicator svg {
+            width: 28px;
+            height: 28px;
+            stroke: var(--color-accent);
+            fill: none;
+            stroke-width: 1.5;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); opacity: 0.7; }
+            50% { transform: translateX(-50%) translateY(12px); opacity: 0.4; }
+        }
+
+        /* ==================== SHARED ANIMATIONS ==================== */
+        @keyframes slideInDown {
+            from { opacity: 0; transform: translateY(-60px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(60px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* ==================== SECTIONS ==================== */
+        section {
+            padding: 120px 60px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            margin-bottom: 80px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            position: relative;
+        }
+
+        .section-title span {
+            background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-title::before {
+            content: '';
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 1px;
+            background: var(--color-accent);
+            box-shadow: 0 0 20px var(--glow-primary-bright);
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%) translateX(70px);
+            width: 20px;
+            height: 1px;
+            background: var(--color-accent-dim);
+            opacity: 0.5;
+        }
+
+        /* ==================== SOBRE SEÇÃO ==================== */
+        #sobre {
+            background: linear-gradient(180deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+        }
+
+        #sobre::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(212,175,55,0.3), transparent);
+        }
+
+        .sobre-content {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+            font-size: 1.05rem;
+            line-height: 1.95;
+            color: var(--color-text-muted);
+        }
+
+        .sobre-content p {
+            margin-bottom: 28px;
+        }
+
+        .highlight {
+            color: var(--color-accent);
+            font-weight: 600;
+            position: relative;
+        }
+
+        /* ==================== SKILLS SEÇÃO ==================== */
+        #skills {
+            background: linear-gradient(180deg, var(--color-secondary) 0%, var(--color-primary) 100%);
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 28px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .skill-card {
+            background: rgba(212, 175, 55, 0.03);
+            border: 1px solid rgba(212, 175, 55, 0.12);
+            border-radius: 16px;
+            padding: 44px 32px;
+            text-align: center;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            /* Tilt effect base */
+            transform: perspective(800px) rotateX(0) rotateY(0);
+            will-change: transform;
+            cursor: default;
+        }
+
+        .skill-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(212, 175, 55, 0.12) 0%, transparent 65%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+        }
+
+        .skill-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(212,175,55,0.5), transparent);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .skill-card:hover {
+            border-color: rgba(212, 175, 55, 0.4);
+            background: rgba(212, 175, 55, 0.07);
+            box-shadow:
+                0 30px 60px rgba(0,0,0,0.4),
+                0 0 40px var(--glow-primary);
+        }
+
+        .skill-card:hover::before { opacity: 1; }
+        .skill-card:hover::after { opacity: 1; }
+
+        .skill-icon {
+            font-size: 2.8rem;
+            margin-bottom: 18px;
+            display: block;
+        }
+
+        .skill-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--color-accent-light);
+            font-family: 'Space Mono', monospace;
+            letter-spacing: 1px;
+        }
+
+        .skill-level {
+            font-size: 0.82rem;
+            color: var(--color-text-muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* ==================== SERVIÇOS SEÇÃO ==================== */
+        #servicos {
+            background: linear-gradient(180deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+        }
+
+        .servicos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 36px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .service-card {
+            background: rgba(15, 18, 40, 0.8);
+            border: 1px solid rgba(212, 175, 55, 0.1);
+            border-radius: 20px;
+            padding: 50px 40px;
+            text-align: center;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            will-change: transform;
+            cursor: default;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Glass shine on top */
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(212,175,55,0.6), transparent);
+            opacity: 0.5;
+            transition: opacity 0.4s ease;
+        }
+
+        /* Radial glow on hover following mouse */
+        .service-card-glow {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(212, 175, 55, 0.1) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            pointer-events: none;
+            border-radius: inherit;
+        }
+
+        .service-card:hover {
+            border-color: rgba(212, 175, 55, 0.35);
+            background: rgba(20, 24, 55, 0.95);
+            box-shadow:
+                0 40px 80px rgba(0,0,0,0.5),
+                0 0 60px var(--glow-primary),
+                inset 0 1px 0 rgba(255,255,255,0.05);
+        }
+
+        .service-card:hover .service-card-glow { opacity: 1; }
+        .service-card:hover::before { opacity: 1; }
+
+        .service-icon {
+            font-size: 3.2rem;
+            margin-bottom: 22px;
+            display: inline-block;
+            transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .service-card:hover .service-icon {
+            transform: scale(1.15) translateY(-4px);
+        }
+
+        .service-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+            color: var(--color-accent-light);
+            font-family: 'Space Mono', monospace;
+            letter-spacing: 1px;
+        }
+
+        .service-description {
+            color: var(--color-text-muted);
+            line-height: 1.85;
+            font-size: 0.92rem;
+        }
+
+        /* ==================== DIFERENCIAL SEÇÃO ==================== */
+        #diferencial {
+            background: linear-gradient(180deg, var(--color-secondary) 0%, var(--color-primary) 100%);
+        }
+
+        .diferencial-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 28px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .diferencial-item {
+            background: rgba(212, 175, 55, 0.04);
+            border-left: 2px solid var(--color-accent);
+            padding: 36px 32px;
+            border-radius: 12px;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .diferencial-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--color-accent), var(--color-accent-light), var(--color-accent));
+            box-shadow: 0 0 15px var(--glow-primary-bright);
+        }
+
+        .diferencial-item:hover {
+            background: rgba(212, 175, 55, 0.08);
+            transform: translateX(8px);
+            box-shadow: 0 20px 50px var(--glow-primary), -4px 0 30px var(--glow-primary);
+        }
+
+        .diferencial-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--color-accent);
+            margin-bottom: 14px;
+            font-family: 'Space Mono', monospace;
+            letter-spacing: 0.5px;
+        }
+
+        .diferencial-text {
+            color: var(--color-text-muted);
+            line-height: 1.75;
+            font-size: 0.92rem;
+        }
+
+        /* ==================== CONTATO SEÇÃO ==================== */
+        #contato {
+            background: linear-gradient(180deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            min-height: 70vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .contact-content {
+            text-align: center;
+            max-width: 700px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Ambient glow behind contact */
+        #contato::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 800px;
+            height: 400px;
+            background: radial-gradient(ellipse, rgba(212, 175, 55, 0.07) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .contact-subtitle {
+            font-size: 1.15rem;
+            color: var(--color-text-muted);
+            margin-bottom: 50px;
+            line-height: 1.85;
+        }
+
+        .contact-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* ==================== FOOTER ==================== */
+        footer {
+            background: rgba(5, 7, 20, 0.98);
+            border-top: 1px solid rgba(212, 175, 55, 0.1);
+            padding: 40px 60px;
+            text-align: center;
+            color: var(--color-text-muted);
+            font-size: 0.82rem;
+            letter-spacing: 1px;
+            position: relative;
+            z-index: 5;
+        }
+
+        /* ==================== GLASSMORPHISM UTILITY ==================== */
+        .glass {
+            background: rgba(15, 18, 40, 0.5);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(212, 175, 55, 0.1);
+        }
+
+        /* ==================== DEPTH DIVIDERS ==================== */
+        .depth-divider {
+            position: relative;
+            z-index: 5;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(212,175,55,0.2), transparent);
+            margin: 0;
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 768px) {
+            nav {
+                position: fixed;
+                top: 0;
+                padding: 12px 16px;
+                flex-direction: row;
+                flex-wrap: nowrap;
+                align-items: center;
+                justify-content: space-between;
+                overflow-x: auto;
+                gap: 0;
+            }
+
+            nav.scrolled {
+                padding: 8px 16px;
+            }
+
+            .logo {
+                font-size: 1.1rem;
+                flex-shrink: 0;
+            }
+
+            .nav-links {
+                display: flex;
+                flex-direction: row;
+                flex-wrap: nowrap;
+                gap: 12px;
+                overflow-x: auto;
+                padding: 0 8px;
+                scrollbar-width: none;
+                -ms-overflow-style: none;
+            }
+
+            .nav-links::-webkit-scrollbar {
+                display: none;
+            }
+
+            .nav-links a {
+                font-size: 0.62rem;
+                letter-spacing: 0.5px;
+                white-space: nowrap;
+            }
+
+            
+
+            .hero {
+                padding-top: 60px;
+            }
+
+            section {
+                padding: 80px 24px;
+            }
+
+            .hero-content {
+                padding: 10px 16px;
+            }
+
+            .hero-icon {
+                width: 88px;
+                height: 88px;
+                font-size: 44px;
+            }
+
+            .section-title {
+                font-size: 1.6rem;
+                letter-spacing: 2px;
+                margin-bottom: 60px;
+            }
+
+            .skills-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 16px;
+            }
+
+            .skill-card {
+                padding: 30px 20px;
+            }
+
+            .servicos-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .service-card {
+                padding: 36px 28px;
+            }
+
+            .diferencial-grid {
+                grid-template-columns: 1fr;
+                gap: 18px;
+            }
+
+            .hero-cta {
+                gap: 14px;
+            }
+
+            .btn {
+                padding: 14px 32px;
+                font-size: 0.82rem;
+            }
+
+            footer {
+                padding: 30px 24px;
+            }
+
+            #contato {
+                min-height: 50vh;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .skills-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero-subtitle {
+                font-size: 0.95rem;
+            }
+
+            .contact-subtitle {
+                font-size: 1rem;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- Particles Background Canvas -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav id="navbar">
+        <div class="logo">JP</div>
+        <ul class="nav-links">
+            <li><a href="#home">Início</a></li>
+            <li><a href="#sobre">Sobre</a></li>
+            <li><a href="#skills">Skills</a></li>
+            <li><a href="#servicos">Serviços</a></li>
+            <li><a href="#contato">Contato</a></li>
+        </ul>
+    </nav>
+
+
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <canvas class="hero-canvas" id="canvas"></canvas>
+
+        <div class="hero-content" id="hero-content">
+            <div class="hero-icon parallax-layer" data-depth="0.3">J</div>
+            <h1 class="hero-name parallax-layer" data-depth="0.15">João Pedro</h1>
+            <h2 class="hero-title parallax-layer" data-depth="0.1">Desenvolvedor Full Stack</h2>
+            <p class="hero-subtitle parallax-layer" data-depth="0.05">
+                Transformo ideias em soluções digitais inteligentes.
+                <span class="highlight">Automação</span>, <span class="highlight">Performance</span> e <span class="highlight">IA</span> para impulsionar seu negócio.
+            </p>
+            <div class="hero-cta parallax-layer" data-depth="0.02">
+                <a href="#contato" class="btn btn-primary">Solicitar Projeto</a>
+                <a href="#sobre" class="btn btn-secondary">Saber Mais</a>
+            </div>
+        </div>
+
+        <div class="scroll-indicator">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <polyline points="6 9 12 15 18 9" stroke-linecap="round" stroke-linejoin="round"></polyline>
+            </svg>
+        </div>
+    </section>
+
+    <div class="depth-divider"></div>
+
+    <!-- Sobre Section -->
+    <section id="sobre">
+        <h2 class="section-title"><span>Sobre Mim</span></h2>
+        <div class="sobre-content">
+            <p>
+                Sou um <span class="highlight">desenvolvedor full stack intermediário</span> apaixonado por resolver
+                problemas complexos através da tecnologia.
+                Com foco em <span class="highlight">automação inteligente</span> e <span class="highlight">desenvolvimento escalável</span>, ajudo empresas a otimizar processos
+                e alcançar resultados mensuráveis.
+            </p>
+            <p>
+                Especializado em criar <span class="highlight">sistemas web robustos</span>, implementar <span class="highlight">soluções com IA</span> e automatizar workflows.
+                Cada projeto é tratado com precisão técnica e visão estratégica para entregar máximo valor.
+            </p>
+            <p>
+                Meu diferencial? <span class="highlight">Performance obsessiva</span>, código limpo e arquitetura
+                pensada para o crescimento do seu negócio.
+            </p>
+        </div>
+    </section>
+
+    <div class="depth-divider"></div>
+
+    <!-- Skills Section -->
+    <section id="skills">
+        <h2 class="section-title"><span>Tecnologias</span></h2>
+        <div class="skills-grid">
+            <div class="skill-card tilt-card">
+                <div class="skill-icon">🌐</div>
+                <div class="skill-name">HTML & CSS</div>
+                <div class="skill-level">Frontend Moderno</div>
+            </div>
+            <div class="skill-card tilt-card">
+                <div class="skill-icon">⚡</div>
+                <div class="skill-name">JavaScript</div>
+                <div class="skill-level">Desenvolvimento Dinâmico</div>
+            </div>
+            <div class="skill-card tilt-card">
+                <div class="skill-icon">🐍</div>
+                <div class="skill-name">Python</div>
+                <div class="skill-level">Automação & Backend</div>
+            </div>
+            <div class="skill-card tilt-card">
+                <div class="skill-icon">💾</div>
+                <div class="skill-name">SQL</div>
+                <div class="skill-level">Dados & Otimização</div>
+            </div>
+            <div class="skill-card tilt-card">
+                <div class="skill-icon">☁️</div>
+                <div class="skill-name">Cloud Computing</div>
+                <div class="skill-level">AWS, Azure, GCP</div>
+            </div>
+            <div class="skill-card tilt-card">
+                <div class="skill-icon">🤖</div>
+                <div class="skill-name">Inteligência Artificial</div>
+                <div class="skill-level">ML & Automação Inteligente</div>
+            </div>
+        </div>
+    </section>
+
+    <div class="depth-divider"></div>
+
+    <!-- Serviços Section -->
+    <section id="servicos">
+        <h2 class="section-title"><span>Serviços</span></h2>
+        <div class="servicos-grid">
+            <div class="service-card tilt-card">
+                <div class="service-card-glow"></div>
+                <div class="service-icon">🌟</div>
+                <h3 class="service-title">Criação de Sites</h3>
+                <p class="service-description">
+                    Websites modernos, responsivos e otimizados para conversão. Design premium com performance excepcional.
+                </p>
+            </div>
+            <div class="service-card tilt-card">
+                <div class="service-card-glow"></div>
+                <div class="service-icon">⚙️</div>
+                <h3 class="service-title">Automações</h3>
+                <p class="service-description">
+                    Automatize seus processos com Python, RPA e webhooks. Economize tempo e reduza erros operacionais.
+                </p>
+            </div>
+            <div class="service-card tilt-card">
+                <div class="service-card-glow"></div>
+                <div class="service-icon">🏗️</div>
+                <h3 class="service-title">Sistemas Web</h3>
+                <p class="service-description">
+                    Plataformas robustas e escaláveis com arquitetura sólida. Backend poderoso, frontend intuitivo.
+                </p>
+            </div>
+            <div class="service-card tilt-card">
+                <div class="service-card-glow"></div>
+                <div class="service-icon">🤖</div>
+                <h3 class="service-title">Soluções com IA</h3>
+                <p class="service-description">
+                    Integre inteligência artificial ao seu negócio. Chatbots, análise de dados e automações inteligentes.
+                </p>
+            </div>
+            <div class="service-card tilt-card">
+                <div class="service-card-glow"></div>
+                <div class="service-icon">📊</div>
+                <h3 class="service-title">Análise de Dados</h3>
+                <p class="service-description">
+                    Transforme dados em insights acionáveis. Dashboards inteligentes e relatórios estratégicos.
+                </p>
+            </div>
+            <div class="service-card tilt-card">
+                <div class="service-card-glow"></div>
+                <div class="service-icon">🔧</div>
+                <h3 class="service-title">Consultoria Tech</h3>
+                <p class="service-description">
+                    Orientação especializada para arquitetura, performance e escolha de tecnologias ideais.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <div class="depth-divider"></div>
+
+    <!-- Diferencial Section -->
+    <section id="diferencial">
+        <h2 class="section-title"><span>Por Que Trabalhar Comigo</span></h2>
+        <div class="diferencial-grid">
+            <div class="diferencial-item">
+                <h3 class="diferencial-title">🎯 Foco em Resultado</h3>
+                <p class="diferencial-text">
+                    Cada projeto é alinhado com seus objetivos de negócio. Métricas claras e entrega de valor mensurável.
+                </p>
+            </div>
+            <div class="diferencial-item">
+                <h3 class="diferencial-title">⚡ Performance</h3>
+                <p class="diferencial-text">
+                    Código otimizado, carregamento rápido e experiência fluida. Seu site será um raio.
+                </p>
+            </div>
+            <div class="diferencial-item">
+                <h3 class="diferencial-title">🤖 Automação Inteligente</h3>
+                <p class="diferencial-text">
+                    Sistemas que trabalham por você. Menos trabalho manual, mais eficiência operacional.
+                </p>
+            </div>
+            <div class="diferencial-item">
+                <h3 class="diferencial-title">🚀 Tecnologia de Ponta</h3>
+                <p class="diferencial-text">
+                    Sempre atualizado com as melhores práticas e ferramentas modernas do mercado.
+                </p>
+            </div>
+            <div class="diferencial-item">
+                <h3 class="diferencial-title">💬 Comunicação Clara</h3>
+                <p class="diferencial-text">
+                    Sem jargão desnecessário. Explicações simples, atualizações constantes, parceria real.
+                </p>
+            </div>
+            <div class="diferencial-item">
+                <h3 class="diferencial-title">📈 Escalabilidade</h3>
+                <p class="diferencial-text">
+                    Arquitetura pensada para crescer com você. Seu sistema acompanha seu sucesso.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <div class="depth-divider"></div>
+
+    <!-- Contato Section -->
+    <section id="contato">
+        <h2 class="section-title"><span>Vamos Conversar?</span></h2>
+        <div class="contact-content">
+            <p class="contact-subtitle">
+                Pronto para transformar sua ideia em realidade? Tenho interesse em projetos desafiadores
+                que exigem criatividade, tecnologia e atenção aos detalhes.
+            </p>
+            <div class="contact-buttons">
+                <a href="https://wa.me/5521979576258" target="_blank" class="btn btn-primary">💬 WhatsApp</a>
+                <a href="https://instagram.com/b7_jotap" target="_blank" class="btn btn-secondary">📸 Instagram</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2024 João Pedro. Todos os direitos reservados. | Desenvolvido com tecnologia de ponta.</p>
+    </footer>
+
+    <script>
+    // ==================== UTILS ====================
+    const isMobile = () => window.innerWidth <= 768;
+
+    // ==================== MOBILE NAVBAR (removed - same as desktop) ====================
+
+    // ==================== DESKTOP NAVBAR SCROLL ====================
+    const navbar = document.getElementById('navbar');
+    if (!isMobile()) {
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('scrolled', window.scrollY > 60);
+        }, { passive: true });
+    }
+
+    // ==================== THREE.JS - HERO CANVAS 3D ====================
+    const canvas = document.getElementById('canvas');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setClearColor(0x000000, 0);
+
+    camera.position.z = 55;
+
+    // ---- Geometry pool ----
+    const geoPool = [
+        new THREE.IcosahedronGeometry(2.2, 1),
+        new THREE.OctahedronGeometry(2.5, 0),
+        new THREE.TetrahedronGeometry(2.8, 0),
+        new THREE.TorusGeometry(1.6, 0.5, 8, 12),
+        new THREE.TorusKnotGeometry(1.2, 0.35, 80, 10, 2, 3),
+        new THREE.DodecahedronGeometry(2, 0),
+        new THREE.ConeGeometry(1.5, 3.5, 5),
+        new THREE.BoxGeometry(2.5, 2.5, 2.5),
+    ];
+
+    const objects = [];
+
+    function createObject(index) {
+        const geo = geoPool[index % geoPool.length];
+
+        // Alternate between wireframe and solid with emissive
+        const isWire = index % 3 !== 0;
+
+        const mat = new THREE.MeshStandardMaterial({
+            color: 0xd4af37,
+            wireframe: isWire,
+            emissive: isWire ? 0xd4af37 : 0xa07820,
+            emissiveIntensity: isWire ? 0.5 : 0.35,
+            roughness: 0.3,
+            metalness: 0.8,
+            transparent: true,
+            opacity: isWire ? 0.7 : 0.85,
+        });
+
+        const mesh = new THREE.Mesh(geo, mat);
+
+        // Spread objects in a more intentional pattern
+        const angle = (index / 12) * Math.PI * 2;
+        const radius = 40 + Math.random() * 50;
+        mesh.position.x = Math.cos(angle) * radius + (Math.random() - 0.5) * 30;
+        mesh.position.y = (Math.random() - 0.5) * 100;
+        mesh.position.z = (Math.random() - 0.5) * 60 - 10;
+
+        mesh.rotation.set(
+            Math.random() * Math.PI,
+            Math.random() * Math.PI,
+            Math.random() * Math.PI
+        );
+
+        // Gentle, elegant velocities
+        mesh._vx = (Math.random() - 0.5) * 0.04;
+        mesh._vy = (Math.random() - 0.5) * 0.04;
+        mesh._vz = (Math.random() - 0.5) * 0.02;
+        mesh._rx = (Math.random() - 0.5) * 0.004;
+        mesh._ry = (Math.random() - 0.5) * 0.006;
+        mesh._rz = (Math.random() - 0.5) * 0.003;
+        mesh._baseX = mesh.position.x;
+        mesh._baseY = mesh.position.y;
+        mesh._phase = Math.random() * Math.PI * 2;
+
+        scene.add(mesh);
+        objects.push(mesh);
+        return mesh;
+    }
+
+    // Create 14 objects
+    for (let i = 0; i < 14; i++) createObject(i);
+
+    // ---- Lighting ----
+    const keyLight = new THREE.PointLight(0xd4af37, 3, 400);
+    keyLight.position.set(60, 60, 60);
+    scene.add(keyLight);
+
+    const fillLight = new THREE.PointLight(0xf0d878, 1.5, 300);
+    fillLight.position.set(-60, -40, 80);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.PointLight(0xa08820, 1, 250);
+    rimLight.position.set(0, -80, -40);
+    scene.add(rimLight);
+
+    const ambient = new THREE.AmbientLight(0x1a1040, 1.5);
+    scene.add(ambient);
+
+    // ---- Mouse / Parallax ----
+    let targetMouseX = 0, targetMouseY = 0;
+    let currentMouseX = 0, currentMouseY = 0;
+
+    document.addEventListener('mousemove', (e) => {
+        targetMouseX = (e.clientX / window.innerWidth) * 2 - 1;
+        targetMouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+    }, { passive: true });
+
+    // ---- Animation Loop ----
+    let clock = { time: 0 };
+
+    function animateThree() {
+        requestAnimationFrame(animateThree);
+        clock.time += 0.005;
+
+        // Smooth mouse interpolation
+        currentMouseX += (targetMouseX - currentMouseX) * 0.04;
+        currentMouseY += (targetMouseY - currentMouseY) * 0.04;
+
+        objects.forEach((obj, i) => {
+            // Gentle orbital drift + sine wave
+            obj.position.x = obj._baseX + Math.sin(clock.time * 0.4 + obj._phase) * 5;
+            obj.position.y += obj._vy;
+            obj.position.z += obj._vz * 0.5;
+
+            // Slow auto-rotation
+            obj.rotation.x += obj._rx;
+            obj.rotation.y += obj._ry;
+            obj.rotation.z += obj._rz;
+
+            // Boundary bounce (gentle)
+            if (Math.abs(obj.position.y - 0) > 80) obj._vy *= -1;
+            if (Math.abs(obj.position.z) > 60) obj._vz *= -1;
+        });
+
+        // Smooth camera parallax — much more controlled
+        camera.position.x += (currentMouseX * 12 - camera.position.x) * 0.05;
+        camera.position.y += (currentMouseY * 8 - camera.position.y) * 0.05;
+        camera.lookAt(scene.position);
+
+        // Subtle key light movement
+        keyLight.position.x = Math.sin(clock.time * 0.3) * 80;
+        keyLight.position.y = Math.cos(clock.time * 0.2) * 60;
+
+        renderer.render(scene, camera);
+    }
+
+    animateThree();
+
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    });
+
+    // ==================== FLOATING PARTICLES (CSS Canvas) ====================
+    const pCanvas = document.getElementById('particles-canvas');
+    const pCtx = pCanvas.getContext('2d');
+
+    let particles = [];
+
+    function resizeParticles() {
+        pCanvas.width = window.innerWidth;
+        pCanvas.height = window.innerHeight;
+    }
+
+    resizeParticles();
+    window.addEventListener('resize', resizeParticles, { passive: true });
+
+    class Particle {
+        constructor() { this.reset(true); }
+        reset(init = false) {
+            this.x = Math.random() * pCanvas.width;
+            this.y = init ? Math.random() * pCanvas.height : pCanvas.height + 10;
+            this.size = Math.random() * 1.5 + 0.3;
+            this.speedY = -(Math.random() * 0.4 + 0.1);
+            this.speedX = (Math.random() - 0.5) * 0.15;
+            this.opacity = Math.random() * 0.6 + 0.1;
+            this.fadeRate = Math.random() * 0.002 + 0.001;
+            this.opacityDir = Math.random() > 0.5 ? 1 : -1;
+            this.pulse = Math.random() * Math.PI * 2;
+        }
+        update() {
+            this.x += this.speedX;
+            this.y += this.speedY;
+            this.pulse += 0.02;
+            this.opacity += Math.sin(this.pulse) * 0.003;
+            this.opacity = Math.max(0.05, Math.min(0.7, this.opacity));
+            if (this.y < -10) this.reset();
+        }
+        draw() {
+            pCtx.beginPath();
+            pCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            pCtx.fillStyle = `rgba(212, 175, 55, ${this.opacity})`;
+            pCtx.fill();
+        }
+    }
+
+    const PARTICLE_COUNT = isMobile() ? 40 : 100;
+    for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(new Particle());
+
+    function animateParticles() {
+        requestAnimationFrame(animateParticles);
+        pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+        particles.forEach(p => { p.update(); p.draw(); });
+    }
+
+    animateParticles();
+
+    // ==================== TILT EFFECT ON CARDS ====================
+    function initTiltEffect() {
+        if (isMobile()) return; // Skip on mobile for performance
+
+        document.querySelectorAll('.tilt-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+                const dx = e.clientX - cx;
+                const dy = e.clientY - cy;
+                const maxTilt = 10;
+                const rotX = -(dy / (rect.height / 2)) * maxTilt;
+                const rotY = (dx / (rect.width / 2)) * maxTilt;
+
+                card.style.transform = `perspective(800px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateZ(10px)`;
+
+                // Update CSS vars for radial glow
+                const mx = ((e.clientX - rect.left) / rect.width * 100).toFixed(1);
+                const my = ((e.clientY - rect.top) / rect.height * 100).toFixed(1);
+                card.style.setProperty('--mx', mx + '%');
+                card.style.setProperty('--my', my + '%');
+
+                // Update glow element if present
+                const glow = card.querySelector('.service-card-glow');
+                if (glow) {
+                    glow.style.setProperty('--mx', mx + '%');
+                    glow.style.setProperty('--my', my + '%');
+                }
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(800px) rotateX(0) rotateY(0) translateZ(0)';
+            });
+        });
+    }
+
+    initTiltEffect();
+
+    // ==================== HERO PARALLAX (Mouse-based depth layers) ====================
+    function initParallax() {
+        if (isMobile()) return;
+
+        const layers = document.querySelectorAll('.parallax-layer');
+
+        document.addEventListener('mousemove', (e) => {
+            const cx = window.innerWidth / 2;
+            const cy = window.innerHeight / 2;
+            const dx = (e.clientX - cx) / cx;
+            const dy = (e.clientY - cy) / cy;
+
+            layers.forEach(layer => {
+                const depth = parseFloat(layer.dataset.depth || 0.1);
+                const moveX = dx * depth * 30;
+                const moveY = dy * depth * 20;
+                layer.style.transform = `translate3d(${moveX}px, ${moveY}px, 0)`;
+            });
+        }, { passive: true });
+    }
+
+    initParallax();
+
+    // ==================== GSAP SCROLL ANIMATIONS ====================
+    gsap.registerPlugin(ScrollTrigger);
+
+    // Sobre
+    gsap.from('.sobre-content p', {
+        scrollTrigger: { trigger: '#sobre', start: 'top 75%', end: 'top 40%', scrub: 1 },
+        opacity: 0,
+        y: 40,
+        stagger: 0.1,
+    });
+
+    // Skill cards
+    gsap.utils.toArray('.skill-card').forEach((card, i) => {
+        gsap.from(card, {
+            scrollTrigger: { trigger: card, start: 'top 85%', end: 'top 55%', scrub: 1.5 },
+            opacity: 0,
+            y: 60,
+            rotationX: 20,
+            scale: 0.92,
+        });
+    });
+
+    // Service cards
+    gsap.utils.toArray('.service-card').forEach((card, i) => {
+        gsap.from(card, {
+            scrollTrigger: { trigger: card, start: 'top 88%', end: 'top 58%', scrub: 1.5 },
+            opacity: 0,
+            y: 70,
+            rotationY: i % 2 === 0 ? -8 : 8,
+            scale: 0.94,
+        });
+    });
+
+    // Diferencial
+    gsap.utils.toArray('.diferencial-item').forEach((item, i) => {
+        gsap.from(item, {
+            scrollTrigger: { trigger: item, start: 'top 82%', end: 'top 55%', scrub: 1 },
+            opacity: 0,
+            x: -60,
+            scale: 0.96,
+        });
+    });
+
+    // Contact
+    gsap.from('.contact-content', {
+        scrollTrigger: { trigger: '#contato', start: 'top 72%', end: 'top 45%', scrub: 1 },
+        opacity: 0,
+        y: 80,
+        scale: 0.97,
+    });
+
+    // Section titles
+    gsap.utils.toArray('.section-title').forEach(title => {
+        gsap.from(title, {
+            scrollTrigger: { trigger: title, start: 'top 85%', end: 'top 60%', scrub: 1 },
+            opacity: 0,
+            y: 30,
+            letterSpacing: '8px',
+        });
+    });
+
+    </script>
+</body>
+</html>
